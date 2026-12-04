@@ -1,0 +1,67 @@
+{
+  "name": "ext-Radio",
+  "displayName": "EXT Radio",
+  "description": "Listen and stream to any music around the globe.",
+  "version": "0.0.1",
+  "repository": {
+  "type": "git",
+  "url": "https://github.com/reign-zu/EXT-Radio.git"
+},
+  "publisher": "reign-zu",
+  "engines": {
+    "vscode": "^1.138.0"
+  },
+  "categories": [
+    "Other"
+  ],
+   "keywords": [
+    "radio",
+    "youtube",
+    "music",
+    "streaming",
+    "entertainment",
+    "audio"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+"contributes": {
+  "viewsContainers": {
+    "activitybar": [
+      { "id": "EXT-Radio", "title": "EXT Radio", "icon": "media/radio.svg" }
+    ]
+  },
+  "views": {
+    "EXT-Radio": [
+      { "type": "webview", "id": "EXT-Radio.player", "name": "Player", "icon": "media/radio.svg" }
+    ]
+  },
+  "commands": [
+    { "command": "EXT-Radio.stop", "title": "Radio: Stop" }
+  ],
+  "keybindings": [
+    { "command": "EXT-Radio.player.focus", "key": "ctrl+alt+r", "mac": "cmd+alt+r" }
+  ]
+},
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.138.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "typescript-eslint": "^8.61.1",
+    "eslint": "^10.5.0",
+    "typescript": "^6.0.3",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  }
+}
