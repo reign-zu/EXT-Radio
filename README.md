@@ -4,7 +4,8 @@ Listen ans stream to any music around the world.
 
 ## Features
 - Online radio streaming
-- Youtube streaming (coming soon)
+- Youtube streaming (Coming Soon)
+- Youtube Downloading (Comming Soon)
 
 ## Requirements
 
