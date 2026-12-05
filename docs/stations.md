@@ -26,10 +26,11 @@ Example:
 const stations = parseStations(await response.json());
 ```
 
-`parseStation(value: unknown)` validates one station and returns a normalized
-`Station` or `undefined`. `parseStations(value: unknown)` validates a list and
-throws if the response is not an array. `parseCountries(value: unknown)` applies
-the equivalent list validation for countries.
+`isStationUuid(value: unknown)` is the shared UUID format check used at the
+webview message boundary and by `parseStation(value: unknown)`. `parseStation`
+returns a normalized `Station` or `undefined`; `parseStations(value: unknown)`
+validates a list and throws if the response is not an array. `parseCountries`
+applies the equivalent list validation for countries.
 
 ## Listening history
 
@@ -61,6 +62,13 @@ The player runs HLS transmuxing on the webview thread and makes one network or
 media recovery attempt before showing the HLS error detail. If MSE rejects a
 stream codec, the player tries native HLS playback where the webview supports
 it; otherwise, it reports that the station codec is unsupported.
+For direct streams, if the resolved URL fails with an unsupported-source error,
+the player makes one attempt with Radio Browser's original URL when that URL is
+also HTTPS and credential-free. This can recover stations with a stale resolved
+URL. If both station URLs fail, the extension looks up the station UUID through
+its Radio Browser mirrors and tries a changed, validated URL once. This can find
+an updated stream entry, but cannot repair an offline station or unsupported
+codec.
 Favorite stations use a yellow star; the pressed state is also exposed through
 the button's accessible label and `aria-pressed` attribute.
 
@@ -91,14 +99,23 @@ webview CSP allows HTTPS image sources for this purpose.
 
 Browse, Trending, Favorites, and History are represented by Font Awesome Free
 icons in a bottom navigation bar that stays visible while the station list
-scrolls independently. Each icon has an accessible label and tooltip. Browse
-holds search results and Trending holds popular suggestions for the selected
-country under the **Listen To** heading. Both use the same two-column card
-layout with station artwork, title, metadata, and favorite controls. Favorites
-holds saved stations, and History holds up to 20 recently selected stations.
+scrolls independently. Each icon has an accessible label and tooltip. Home
+shows eight common genre shortcuts—Pop, Rock, Jazz, Classical, Electronic,
+Country, News, and Talk—as station-card-style tiles, followed by up to four
+recently played stations and eight random picks. Selecting a genre loads
+stations matching its Radio Browser tag; Shuffle requests a fresh random set.
+Genre shortcuts are compact teal-accented text cards without image tiles or
+secondary labels. Trending,
+Favorites, and History stay in their own tabs.
+Trending holds the full popular-station list for the selected country under
+the **Trending Now** heading. Trending, search results, and Favorites use the same
+two-column card layout with station artwork, title, metadata, and favorite
+controls. The Trending Now heading is visible immediately while suggestions load.
+History holds up to 20 recently selected stations in a compact list.
 Suggestions load automatically when the webview opens and are retried when
-Trending is opened with an empty list. The loading message appears in the
-Trending list's empty state rather than the player status line. Missing or
+Trending is opened with an empty list. Empty lists stay blank while results
+load or when there are no matches; request errors remain in the player status
+area. Missing or
 failed artwork shows a station-name placeholder. The
 selected tab is also
 identified with `aria-current` for assistive technology. The station list keeps
@@ -136,20 +153,21 @@ The compact layout hides scrollbar chrome while retaining normal scrolling.
 Search and country controls use flat transparent backgrounds with underline
 focus indicators rather than inset or raised surfaces.
 
-The country selector uses a rounded surface with a globe indicator, custom
-chevron, and visible focus treatment. It remains a native select for keyboard
-and platform option-menu behavior. Its option list follows VS Code dropdown
-colors with readable fallback colors.
+The compact country control uses a rounded surface, teal globe accent, small
+uppercase Country label, and a clear focus treatment. It remains a native select
+for keyboard and platform option-menu behavior. Its option list follows VS Code
+dropdown colors with readable fallback colors.
 
 ## Security boundaries
 
-Radio Browser discovery is requested only from the fixed HTTPS origin in
-`src/extension.ts`. Requests reject redirects, use a 20-second abort timeout,
-and accept at most 2 MiB of response data before JSON parsing. Search input is
-limited to 200 characters and country codes must be two uppercase letters;
+Radio Browser discovery uses DNS-discovered HTTPS mirrors, with known HTTPS
+mirrors as a fallback if DNS discovery fails. Requests reject redirects, use a
+20-second abort timeout, and accept at most 2 MiB of response data before JSON
+parsing. Search input is limited to 200 characters, genre tags to 100
+characters, and country codes to two uppercase letters;
 the empty country code represents Worldwide.
 Transient network errors, timeouts, HTTP 429 responses, and server errors are
-retried once after a short delay. Errors from superseded search or browse
+retried once against another mirror after a short delay. Errors from superseded search or browse
 requests are ignored so they cannot overwrite the latest result state.
 Malformed or oversized responses become visible player errors. Timeouts show a
 connection-specific message and ask the user to check the connection and retry.

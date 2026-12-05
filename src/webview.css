@@ -55,6 +55,12 @@ nav[aria-label="Station lists"] button[aria-current="page"] {
 
 #country {
   background-color: transparent;
+  cursor: pointer;
+}
+
+#countryControl option {
+  background-color: var(--radio-dropdown);
+  color: var(--radio-dropdown-text);
 }
 
 html::-webkit-scrollbar,

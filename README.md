@@ -2,11 +2,29 @@
 
 Listen to internet radio stations from the VS Code sidebar.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/reign-zu/EXT-Radio/dev/media/Home.png" alt="EXT Radio Home screen" width="260"></td>
+    <td><img src="https://raw.githubusercontent.com/reign-zu/EXT-Radio/dev/media/Trending.png" alt="EXT Radio Trending screen" width="260"></td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/reign-zu/EXT-Radio/dev/media/Favorites.png" alt="EXT Radio Favorites screen" width="260"></td>
+    <td><img src="https://raw.githubusercontent.com/reign-zu/EXT-Radio/dev/media/History.png" alt="EXT Radio History screen" width="260"></td>
+  </tr>
+</table>
+
 ## Features
 
-- Search stations in Browse using artwork cards, explore suggested stations under **Listen To** using the same cards, open saved stations in Favorites, or revisit up to 20 recently selected stations in History.
+- Home shows eight popular genres in station-card-style tiles, followed by up to four recently played stations and eight random station picks with a Shuffle action. Trending, Favorites, and History stay in their own tabs.
+- Genre shortcuts use compact teal-accented text cards without image tiles or secondary labels.
+- **Trending Now** suggestions and Favorites use station cards with artwork, title, metadata, and favorite controls. History shows up to 20 recently selected stations in a compact list.
+- Show the **Trending Now** heading immediately while Trending suggestions load.
 - Search stations by name.
-- Filter Listen To suggestions by country using the compact country picker; suggestions load when the player opens and retry when Listen To is opened with an empty list.
+- Keep the results area clear while loading and when a list has no results.
+- Filter Trending Now suggestions by country using the compact country picker; suggestions load when the player opens and retry when Trending is opened with an empty list.
+- Choose a station region from the compact themed country control with a native, keyboard-accessible selector.
 - Reveal a station’s full name when hovering its list row.
 - Play HTTPS radio streams with previous, play/pause, and next controls at full volume; playback is live and cannot seek.
 - Use an icon-only Font Awesome Free search button and matching accent-colored playback controls.
@@ -38,6 +56,7 @@ YouTube playback is not implemented. This extension does not download media.
 - VS Code ^1.138.0
 - Internet connection
 
+
 ## Development
 
 Press **F5** to launch the Extension Development Host. The prelaunch task runs
@@ -49,7 +68,7 @@ disabling extensions in the host.
 ## Usage
 
 1. Open the **EXT Radio** activity bar view.
-2. Search in Browse, or select Trending to see popular suggestions for the selected country. Changing the country refreshes Trending.
+2. On Home, resume recent stations, play a quick pick or favorite, or search by name. Select Trending to see the full popular list for the selected country; changing the country refreshes it.
 3. Select a station to start playback. Use play/pause and volume controls; seeking is unavailable for live radio.
 4. Select the star to add or remove a station from **Favorites**.
 5. Use **Stop** or the status-bar item to end playback.
@@ -64,11 +83,16 @@ the source module responsibilities and helper APIs. Playback teardown is
 shared between station changes and Stop so pending callbacks cannot restart
 an old stream.
 
+Station UUID checks are shared between incoming webview requests and API or
+stored station data. Reusable Home section builders keep the genre, recent, and
+random-pick cards consistent; see [docs/architecture.md](docs/architecture.md).
+
 ## Security
 
-- Radio Browser requests use a fixed HTTPS origin, reject redirects, time out
-  after 20 seconds, retry transient failures once, and cap response bodies at
-  2 MiB. Timeouts show a clear connection error in the player.
+- Radio Browser requests discover HTTPS mirrors through DNS, reject redirects,
+  time out after 20 seconds, retry once on another mirror, and cap response bodies
+  at 2 MiB. Failed stations are refreshed by UUID once to look for an updated
+  stream URL.
 - The webview runs with a nonce-based Content Security Policy, loads only its
   packaged stylesheet, and accepts only validated extension messages.
 - Station URLs are normalized HTTPS URLs without embedded credentials; HTTP
