@@ -6,7 +6,13 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+### Changed
+- Changed README screenshot links to public GitHub raw URLs so they render on the VS Code extension details page.
+- Reused shared station UUID validation, history deduplication, and Home section/card-grid builders to reduce duplicated logic while preserving current behavior.
+
 ### Added
+- Added an RGB EXT Radio VSIX icon and README screenshots for Home, Trending, Favorites, and History.
+- Added a Home dashboard with recent stations, Trending quick picks, and favorite shortcuts alongside search.
 - Reused Trending artwork cards for search results and decoupled initial suggestions from country-list loading.
 - Rendered Trending suggestions as compact cards with station artwork, title, metadata, and favorite controls.
 - Added persistent listening history for the 20 most recently selected stations, with individual and bulk deletion.
@@ -32,6 +38,17 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Prevented station names from injecting VS Code status-bar codicon markup.
 
 ### Changed
+- Compacted the country picker and simplified genre cards to teal-accented labels without subtext.
+- Added breathing room below Favorites/Trending headings and reordered Home to Genres, Recently played, then Our picks; restored genre tiles with eight popular shortcuts.
+- Added Radio Browser mirror failover and one station UUID refresh when playback URLs fail.
+- Renamed the Trending heading to Trending Now and added one secure original-URL fallback for direct streams.
+- Renamed the Listen To heading to Start Listening and added padding between the Home heading and content sections.
+- Styled genre shortcuts as station-card-like tiles with local themed artwork.
+- Ordered Home as Recently played (up to four), genre shortcuts, then Our picks.
+- Replaced duplicate Home lists with eight random station picks and a Shuffle action.
+- Show the Listen To heading immediately on startup instead of waiting for the first Trending response.
+- Displayed Favorites with the same artwork card layout as Browse and Listen To.
+- Kept empty station lists blank instead of showing prompts or a suggestions loading label.
 - Moved Trending's loading message into the station-list empty state.
 - Shared stream teardown between station changes and Stop, and removed the empty deactivation hook.
 - Added brief comments at request cancellation and retry boundaries to explain the safety checks.

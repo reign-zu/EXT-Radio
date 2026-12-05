@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#17171d"/>
+  <path d="M29 31h70v9H29zm0 57h70v9H29z" fill="#287fa0" opacity=".9"/>
+  <path d="M36 52c6-9 16-14 28-14s22 5 28 14M45 58c4-5 11-8 19-8s15 3 19 8" fill="none" stroke="#d8e1ea" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="64" cy="62" r="4" fill="#02b6b5"/>
+  <text x="22" y="82" font-family="Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="-2">
+    <tspan fill="#ff3b30">E</tspan><tspan fill="#34c759">X</tspan><tspan fill="#0a84ff">T</tspan>
+  </text>
+</svg>

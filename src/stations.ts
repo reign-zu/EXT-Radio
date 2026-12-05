@@ -2,6 +2,7 @@ export interface Station {
   stationuuid: string;
   name: string;
   url_resolved: string;
+  url?: string;
   country: string;
   bitrate: number;
   tags: string;
@@ -17,8 +18,22 @@ export interface Country {
 
 const STATION_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function isStationUuid(value: unknown): value is string {
+  return typeof value === 'string' && STATION_UUID_PATTERN.test(value);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function secureStreamUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length > 2048) { return undefined; }
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function parseStation(value: unknown): Station | undefined {
@@ -28,27 +43,18 @@ export function parseStation(value: unknown): Station | undefined {
 
   const { stationuuid, name, url_resolved, country, bitrate, tags } = value;
   if (
-    typeof stationuuid !== 'string' ||
-    !STATION_UUID_PATTERN.test(stationuuid) ||
+    !isStationUuid(stationuuid) ||
     typeof name !== 'string' ||
     !name.trim() ||
     name.length > 200 ||
-    typeof url_resolved !== 'string' ||
-    url_resolved.length > 2048
+    typeof url_resolved !== 'string'
   ) {
     return undefined;
   }
 
-  let streamUrl: URL;
-  try {
-    streamUrl = new URL(url_resolved);
-  } catch {
-    return undefined;
-  }
-
-  if (streamUrl.protocol !== 'https:' || streamUrl.username || streamUrl.password) {
-    return undefined;
-  }
+  const streamUrl = secureStreamUrl(url_resolved);
+  if (!streamUrl) { return undefined; }
+  const fallbackUrl = secureStreamUrl(value.url);
 
   let favicon: string | undefined;
   if (typeof value.favicon === 'string' && value.favicon.length <= 2048) {
@@ -65,7 +71,8 @@ export function parseStation(value: unknown): Station | undefined {
   return {
     stationuuid,
     name: name.trim(),
-    url_resolved: streamUrl.toString(),
+    url_resolved: streamUrl,
+    ...(fallbackUrl && fallbackUrl !== streamUrl ? { url: fallbackUrl } : {}),
     country: typeof country === 'string' ? country.slice(0, 100) : '',
     bitrate: typeof bitrate === 'number' && Number.isFinite(bitrate) && bitrate >= 0 ? bitrate : 0,
     tags: typeof tags === 'string' ? tags.slice(0, 500) : '',
