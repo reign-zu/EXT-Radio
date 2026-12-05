@@ -1,15 +1,43 @@
 import * as assert from 'assert';
+import { parseCountries, parseStation, parseStations } from '../stations';
 
-// You can import and use all API from the 'vscode' module
-// as well as import your extension to test it
-import * as vscode from 'vscode';
-// import * as myExtension from '../../extension';
+const validStation = {
+  stationuuid: '12345678-1234-1234-1234-123456789abc',
+  name: ' Test Radio ',
+  url_resolved: 'https://radio.example/stream',
+  country: 'Testland',
+  bitrate: 128,
+  tags: 'jazz',
+};
 
-suite('Extension Test Suite', () => {
-	vscode.window.showInformationMessage('Start all tests.');
+suite('Radio data validation', () => {
+  test('accepts and normalizes a secure station', () => {
+    assert.deepStrictEqual(parseStation(validStation), {
+      ...validStation,
+      name: 'Test Radio',
+      url_resolved: 'https://radio.example/stream',
+    });
+  });
 
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
-	});
+  test('rejects insecure, credentialed, malformed, and invalid-UUID stream URLs', () => {
+    assert.strictEqual(parseStation({ ...validStation, url_resolved: 'http://radio.example/stream' }), undefined);
+    assert.strictEqual(parseStation({ ...validStation, url_resolved: 'https://user:pass@radio.example/stream' }), undefined);
+    assert.strictEqual(parseStation({ ...validStation, url_resolved: 'not a URL' }), undefined);
+    assert.strictEqual(parseStation({ ...validStation, stationuuid: 'invalid' }), undefined);
+  });
+
+  test('filters unsafe entries from station lists and rejects malformed payloads', () => {
+    assert.deepStrictEqual(parseStations([validStation, { ...validStation, url_resolved: 'http://radio.example' }]), [
+      parseStation(validStation),
+    ]);
+    assert.throws(() => parseStations({}), /invalid station list/);
+  });
+
+  test('accepts only well-formed country entries', () => {
+    assert.deepStrictEqual(
+      parseCountries([{ name: 'Testland', iso_3166_1: 'TL', stationcount: 2 }, { name: 'Bad', iso_3166_1: 'bad', stationcount: 1 }]),
+      [{ name: 'Testland', iso_3166_1: 'TL', stationcount: 2 }]
+    );
+    assert.throws(() => parseCountries(null), /invalid country list/);
+  });
 });

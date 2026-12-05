@@ -1,20 +1,79 @@
-# EXT-Radio README
+# EXT Radio
 
-Listen ans stream to any music around the world.
+Listen to internet radio stations from the VS Code sidebar.
 
 ## Features
-- Online radio streaming
-- Youtube streaming (Coming Soon)
-- Youtube Downloading (Comming Soon)
+
+- Search stations in Browse using artwork cards, explore suggested stations under **Listen To** using the same cards, open saved stations in Favorites, or revisit up to 20 recently selected stations in History.
+- Search stations by name.
+- Filter Listen To suggestions by country using the compact country picker; suggestions load when the player opens and retry when Listen To is opened with an empty list.
+- Reveal a station’s full name when hovering its list row.
+- Play HTTPS radio streams with previous, play/pause, and next controls at full volume; playback is live and cannot seek.
+- Use an icon-only Font Awesome Free search button and matching accent-colored playback controls.
+- Keep playback controls visually neutral with consistent hover and focus feedback.
+- Show a centered station logo when Radio Browser provides a valid HTTPS favicon.
+- Show a station-name placeholder when no valid station logo is available.
+- Play HLS stations through the local hls.js player when supported by the VS Code webview and stream server.
+- Keep the station title centered independently of its small red LIVE superscript.
+- Show a visible Searching state below the player controls while a station search is in progress.
+- VS Code theme-matched backgrounds and foregrounds with a consistent teal accent, using a 60-30-10 balance of canvas, surfaces, and accent.
+- Compact, flat controls with a scrollbar-free but scrollable station list.
+- Responsive spacing and artwork sizing for narrow and short sidebar sizes.
+- Country selector follows VS Code dropdown colors for readable options.
+- Save favorites across VS Code sessions.
+- Highlight saved favorites with a yellow star.
+- Retry interrupted streams up to three times with increasing delays.
+- Ignore interrupted/stale browser play requests when switching stations.
+- Stop playback from the VS Code status-bar item.
+- Switch between Browse, Trending, Favorites, and History using the bottom navigation, which stays visible while the station list scrolls.
+- Use teal house and history, red fire, and yellow outlined star icons for the navigation tabs.
+- Remove stations individually from History or delete the entire history list.
+
+Station discovery is provided by the public [Radio Browser](https://www.radio-browser.info/) API. Only HTTPS streams are accepted; stations offering only HTTP are omitted to avoid insecure media and mixed-content playback.
+
+YouTube playback is not implemented. This extension does not download media.
 
 ## Requirements
 
 - VS Code ^1.138.0
-- Internet Connection
+- Internet connection
 
-### 1.0.0
+## Development
 
-Initial release of EXT-Radio
+Press **F5** to launch the Extension Development Host. The prelaunch task runs
+`npm.cmd run compile` before starting the host; run the optional **npm: watch**
+task manually when you want continuous compilation while editing. The launch
+configuration launches the development extension from the workspace without
+disabling extensions in the host.
 
+## Usage
 
-**Enjoy!**
+1. Open the **EXT Radio** activity bar view.
+2. Search in Browse, or select Trending to see popular suggestions for the selected country. Changing the country refreshes Trending.
+3. Select a station to start playback. Use play/pause and volume controls; seeking is unavailable for live radio.
+4. Select the star to add or remove a station from **Favorites**.
+5. Use **Stop** or the status-bar item to end playback.
+
+Favorites and the 20 most recently selected stations are stored in VS Code global state on the current profile.
+
+The webview's Tailwind stylesheet and HLS player are packaged locally during
+`npm run compile`; they do not load scripts or CSS from a CDN. See
+[docs/stations.md](docs/stations.md) for station validation, playback details,
+and security boundaries, and [docs/architecture.md](docs/architecture.md) for
+the source module responsibilities and helper APIs. Playback teardown is
+shared between station changes and Stop so pending callbacks cannot restart
+an old stream.
+
+## Security
+
+- Radio Browser requests use a fixed HTTPS origin, reject redirects, time out
+  after 20 seconds, retry transient failures once, and cap response bodies at
+  2 MiB. Timeouts show a clear connection error in the player.
+- The webview runs with a nonce-based Content Security Policy, loads only its
+  packaged stylesheet, and accepts only validated extension messages.
+- Station URLs are normalized HTTPS URLs without embedded credentials; HTTP
+  streams are rejected. Station names and metadata are inserted as text.
+- Favorites are revalidated when loaded from VS Code global state.
+
+See [docs/stations.md](docs/stations.md#security-boundaries) for the validation
+details and limits.
