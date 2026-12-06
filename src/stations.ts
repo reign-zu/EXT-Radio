@@ -56,17 +56,7 @@ export function parseStation(value: unknown): Station | undefined {
   if (!streamUrl) { return undefined; }
   const fallbackUrl = secureStreamUrl(value.url);
 
-  let favicon: string | undefined;
-  if (typeof value.favicon === 'string' && value.favicon.length <= 2048) {
-    try {
-      const faviconUrl = new URL(value.favicon);
-      if (faviconUrl.protocol === 'https:' && !faviconUrl.username && !faviconUrl.password) {
-        favicon = faviconUrl.toString();
-      }
-    } catch {
-      // Missing or malformed station artwork is optional; playback can continue without it.
-    }
-  }
+  const favicon = secureStreamUrl(value.favicon);
 
   return {
     stationuuid,

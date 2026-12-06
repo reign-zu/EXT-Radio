@@ -7,6 +7,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## [Unreleased]
 
 ### Changed
+- Rewrote the README to market current features and condensed the architecture and playback guides.
+- Reused DOM construction and station-name helpers, consolidated HTTPS URL validation, and removed duplicate layout padding and selector rules.
 - Constrained the document and station list to the viewport width to remove unused horizontal space.
 - Reduced genre tile height and badge size while preserving the current compact horizontal card layout.
 - Replaced default webview body padding with a 3px outer inset and removed redundant player padding declarations.
