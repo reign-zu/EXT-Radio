@@ -3,6 +3,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>EXT Radio</title>
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; style-src ${cspSource}; script-src 'nonce-${nonce}'; connect-src https:; img-src https:; media-src https: blob:;">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
 <link rel="stylesheet" href="${stylesheet}">
 </head>
 <body class="m-0 h-screen overflow-hidden bg-radio-canvas font-sans text-radio-text">
-  <main id="playerLayout" class="box-border flex h-full min-h-0 flex-col gap-2 overflow-hidden p-2">
+  <main id="playerLayout" class="box-border flex h-full min-h-0 flex-col gap-2 overflow-hidden">
     <header class="flex shrink-0 items-center justify-between gap-3">
       <div class="min-w-0">
         <p class="m-0 mb-1 text-[10px] font-semibold tracking-[0.2em] text-radio-muted">EXT Radio</p>
@@ -72,6 +73,14 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const $ = function (id) { return document.getElementById(id); };
+  const createElement = function (tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) { element.className = className; }
+    // Treat station-provided text as content, never markup.
+    if (text !== undefined) { element.textContent = text; }
+    return element;
+  };
+  const getStationName = function (station) { return station.name.trim() || 'Unnamed'; };
   const audio = $('audio');
   audio.volume = 1;
   const HlsPlayer = window.Hls;
@@ -110,9 +119,20 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
   const TAB_BUTTONS = { browse: 'tabBrowse', trending: 'tabTrending', fav: 'tabFav', history: 'tabHistory' };
   const ACTIVE_TAB_CLASS = 'flex flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-radio-accent px-2 py-2 font-sans text-xs font-semibold text-radio-accent-foreground focus:outline-none focus:ring-2 focus:ring-radio-accent';
   const INACTIVE_TAB_CLASS = 'flex flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent px-2 py-2 font-sans text-xs font-medium text-radio-muted transition hover:bg-radio-hover hover:text-radio-text focus:outline-none focus:ring-2 focus:ring-radio-accent';
-  const genres = ['Pop', 'Rock', 'Jazz', 'Classical', 'Electronic', 'Country', 'News', 'Talk'];
+  const genres = [
+    'Pop', 'Rock', 'Jazz', 'Classical', 'Electronic', 'Country', 'News', 'Talk',
+    'Hip-Hop', 'R&B', 'Dance', 'Reggae', 'Blues', 'Metal', 'Folk', 'Gospel',
+    'Latin', 'Oldies', 'Ambient', 'Sports',
+  ];
  
   function setStatus(t) { $('status').textContent = t; }
+
+  function setMediaTitle(title) {
+    document.title = title || 'EXT Radio';
+    if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      navigator.mediaSession.metadata = title ? new MediaMetadata({ title: title }) : null;
+    }
+  }
 
   function setStationArtwork(station) {
     const image = $('stationImage');
@@ -139,7 +159,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       return;
     }
     artwork.classList.remove('hidden');
-    placeholder.textContent = station.name.trim().slice(0, 2).toUpperCase();
+    placeholder.textContent = getStationName(station).slice(0, 2).toUpperCase();
     placeholder.classList.remove('hidden');
     image.classList.add('hidden');
     if (!station.favicon) {
@@ -277,7 +297,6 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     const request = playbackRequest;
     retryCount += 1;
     setStatus(reason + '. Retrying (' + retryCount + '/' + maxRetries + ')...');
-    clearRetry();
     retryTimer = setTimeout(function () {
       retryTimer = null;
       if (current !== station || playbackRequest !== request) { return; }
@@ -288,10 +307,9 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
 
   function createFavoriteButton(station, stationName, placementClass) {
     const isFavorite = favs.some(function (favorite) { return favorite.stationuuid === station.stationuuid; });
-    const star = document.createElement('button');
-    star.className = 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-lg transition focus:outline-none focus:ring-2 focus:ring-radio-accent ' +
+    const star = createElement('button', 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-lg transition focus:outline-none focus:ring-2 focus:ring-radio-accent ' +
       (isFavorite ? 'text-yellow-400' : 'text-radio-muted hover:text-radio-accent') +
-      (placementClass ? ' ' + placementClass : '');
+      (placementClass ? ' ' + placementClass : ''));
     star.type = 'button';
     star.title = isFavorite ? 'Remove favorite' : 'Add favorite';
     star.setAttribute('aria-label', (isFavorite ? 'Remove ' : 'Add ') + stationName + ' ' + (isFavorite ? 'from' : 'to') + ' favorites');
@@ -305,8 +323,8 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
   }
 
   function createStationCard(station) {
-    const stationName = station.name.trim() || 'Unnamed';
-    const card = document.createElement('div');
+    const stationName = getStationName(station);
+    const card = createElement('div');
     card.className = 'group relative flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-md border border-radio-border bg-radio-surface p-2 text-center transition hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent' +
       (current && current.stationuuid === station.stationuuid ? ' border-radio-accent bg-radio-selected' : '');
     card.title = stationName;
@@ -314,15 +332,11 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'Play ' + stationName);
 
-    const artwork = document.createElement('div');
-    artwork.className = 'flex h-16 w-16 items-center justify-center overflow-hidden rounded-md bg-radio-canvas text-sm font-semibold text-radio-muted';
-    const placeholder = document.createElement('span');
-    placeholder.textContent = stationName.slice(0, 2).toUpperCase();
-    placeholder.className = station.favicon ? 'hidden' : '';
+    const artwork = createElement('div', 'flex h-16 w-16 items-center justify-center overflow-hidden rounded-md bg-radio-canvas text-sm font-semibold text-radio-muted');
+    const placeholder = createElement('span', station.favicon ? 'hidden' : '', stationName.slice(0, 2).toUpperCase());
     artwork.appendChild(placeholder);
     if (station.favicon) {
-      const image = document.createElement('img');
-      image.className = 'h-full w-full object-contain';
+      const image = createElement('img', 'h-full w-full object-contain');
       image.src = station.favicon;
       image.alt = stationName + ' logo';
       image.loading = 'lazy';
@@ -335,12 +349,8 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       artwork.appendChild(image);
     }
 
-    const name = document.createElement('div');
-    name.className = 'w-full truncate text-sm font-semibold';
-    name.textContent = stationName;
-    const meta = document.createElement('div');
-    meta.className = 'w-full truncate text-xs text-radio-muted';
-    meta.textContent = stationMetadata(station);
+    const name = createElement('div', 'w-full truncate text-sm font-semibold', stationName);
+    const meta = createElement('div', 'w-full truncate text-xs text-radio-muted', stationMetadata(station));
     card.append(artwork, name, meta, createFavoriteButton(station, stationName, 'absolute right-1 top-1'));
     card.onclick = function () { play(station); };
     card.onkeydown = function (event) {
@@ -356,79 +366,67 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     renderGenreSection(list);
     renderStationSection(list, 'Recently played', history.slice(0, 4));
 
-    const section = document.createElement('section');
-    section.className = 'space-y-3';
-    const header = document.createElement('div');
-    header.className = 'flex items-center justify-between gap-2 px-1';
-    const heading = document.createElement('h3');
-    heading.className = 'm-0 text-xs font-semibold uppercase tracking-wider text-radio-muted';
-    heading.textContent = 'Our picks';
-    const shuffle = document.createElement('button');
-    shuffle.className = 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-xs text-radio-accent transition hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent disabled:cursor-wait disabled:opacity-50';
+    const section = createElement('section', 'space-y-3');
+    const header = createElement('div', 'flex items-center justify-between gap-2 px-1');
+    const heading = createSectionHeading('Our picks', 'm-0 text-xs font-semibold uppercase tracking-wider text-radio-muted');
+    const shuffle = createElement('button', 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-xs text-radio-accent transition hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent disabled:cursor-wait disabled:opacity-50', 'Shuffle');
     shuffle.type = 'button';
-    shuffle.textContent = 'Shuffle';
     shuffle.title = 'Load a new random selection';
     shuffle.setAttribute('aria-label', 'Shuffle random station picks');
     shuffle.disabled = picksLoading;
     shuffle.onclick = requestHomePicks;
     header.append(heading, shuffle);
-    section.append(header, createStationGrid(homePicks));
+    section.append(header, createStationCarousel(homePicks, 'Our picks'));
     list.appendChild(section);
   }
 
-  function createSectionHeading(title) {
-    const heading = document.createElement('h3');
-    heading.className = 'm-0 px-1 text-xs font-semibold uppercase tracking-wider text-radio-muted';
-    heading.textContent = title;
-    return heading;
+  function createSectionHeading(title, className) {
+    return createElement('h3', className || 'm-0 px-1 text-xs font-semibold uppercase tracking-wider text-radio-muted', title);
   }
 
-  function createStationGrid(stations) {
-    const cards = document.createElement('div');
-    cards.className = 'grid grid-cols-2 gap-2';
-    stations.forEach(function (station) { cards.appendChild(createStationCard(station)); });
-    return cards;
+  function createCarousel(items, label, className, makeCard) {
+    const row = createElement('div', className);
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label);
+    items.forEach(function (item) {
+      const card = makeCard(item);
+      card.classList.add('home-carousel-card');
+      row.appendChild(card);
+    });
+    return row;
+  }
+
+  function createStationCarousel(stations, label) {
+    return createCarousel(stations, label, 'home-carousel home-station-carousel', createStationCard);
   }
 
   function renderGenreSection(list) {
-    const section = document.createElement('section');
-    section.className = 'space-y-3';
+    const section = createElement('section', 'space-y-3');
     const heading = createSectionHeading('Browse by genre');
-    const cards = document.createElement('div');
-    cards.className = 'grid grid-cols-2 gap-2';
-    genres.forEach(function (genre) { cards.appendChild(createGenreCard(genre)); });
+    const cards = createCarousel(genres, 'Browse by genre', 'home-carousel home-genre-carousel', createGenreCard);
     section.append(heading, cards);
     list.appendChild(section);
   }
 
   function createGenreCard(genre) {
-    const card = document.createElement('button');
-    card.className = 'group flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-radio-border bg-radio-surface px-3 py-2 text-left font-sans transition hover:border-radio-accent/60 hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent';
+    const card = createElement('button');
+    card.className = 'group flex min-h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-radio-surface px-3 py-1 text-left font-sans transition hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent';
     card.type = 'button';
     card.title = 'Browse ' + genre + ' stations';
     card.setAttribute('aria-label', card.title);
 
-    const accent = document.createElement('span');
-    accent.className = 'h-4 w-1 shrink-0 rounded-full bg-radio-accent';
+    const accent = createElement('span', 'flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-radio-canvas text-xs font-bold text-radio-accent', genre.charAt(0).toUpperCase());
     accent.setAttribute('aria-hidden', 'true');
-    const name = document.createElement('span');
-    name.className = 'min-w-0 flex-1 truncate text-sm font-semibold text-radio-text';
-    name.textContent = genre;
-    const arrow = document.createElement('span');
-    arrow.className = 'shrink-0 text-radio-accent';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = String.fromCharCode(0x203a);
-
-    card.append(accent, name, arrow);
+    const name = createElement('span', 'min-w-0 flex-1 truncate text-sm font-semibold text-radio-text', genre);
+    card.append(accent, name);
     card.onclick = function () { searchGenre(genre); };
     return card;
   }
 
   function renderStationSection(list, title, stations) {
     if (!stations.length) { return; }
-    const section = document.createElement('section');
-    section.className = 'space-y-3';
-    section.append(createSectionHeading(title), createStationGrid(stations));
+    const section = createElement('section', 'space-y-3');
+    section.append(createSectionHeading(title), createStationCarousel(stations, title));
     list.appendChild(section);
   }
 
@@ -470,35 +468,27 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     }
     if (!items.length) { return; }
     items.forEach(function (s) {
-      const stationName = s.name.trim() || 'Unnamed';
+      const stationName = getStationName(s);
       if (usesCards) {
         list.appendChild(createStationCard(s));
         return;
       }
 
-      const row = document.createElement('div');
-      row.className = 'group flex cursor-pointer items-center gap-3 rounded-md border border-transparent px-2 py-1.5 transition hover:bg-radio-hover focus-within:ring-2 focus-within:ring-radio-accent' +
-        (current && current.stationuuid === s.stationuuid ? ' bg-radio-selected text-radio-selected-foreground' : '');
+      const row = createElement('div', 'group flex cursor-pointer items-center gap-3 rounded-md border border-transparent px-2 py-1.5 transition hover:bg-radio-hover focus-within:ring-2 focus-within:ring-radio-accent' +
+        (current && current.stationuuid === s.stationuuid ? ' bg-radio-selected text-radio-selected-foreground' : ''));
       row.title = stationName;
  
-      const info = document.createElement('div');
-      info.className = 'min-w-0 flex-1';
-      const name = document.createElement('div');
-      name.className = 'truncate text-sm font-medium';
-      name.textContent = stationName;
-      const meta = document.createElement('div');
-      meta.className = 'truncate text-xs text-radio-muted';
-      meta.textContent = stationMetadata(s);
+      const info = createElement('div', 'min-w-0 flex-1');
+      const name = createElement('div', 'truncate text-sm font-medium', stationName);
+      const meta = createElement('div', 'truncate text-xs text-radio-muted', stationMetadata(s));
       info.append(name, meta);
  
       row.append(info, createFavoriteButton(s, stationName, ''));
       if (tab === 'history') {
-        const remove = document.createElement('button');
-        remove.className = 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-lg text-radio-muted transition hover:bg-radio-hover hover:text-radio-text focus:outline-none focus:ring-2 focus:ring-radio-accent';
+        const remove = createElement('button', 'cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 font-sans text-lg text-radio-muted transition hover:bg-radio-hover hover:text-radio-text focus:outline-none focus:ring-2 focus:ring-radio-accent', '\u00d7');
         remove.type = 'button';
         remove.title = 'Delete from history';
         remove.setAttribute('aria-label', 'Delete ' + stationName + ' from history');
-        remove.textContent = '\u00d7';
         remove.onclick = function (e) {
           e.stopPropagation();
           vscode.postMessage({ type: 'removeHistory', stationuuid: s.stationuuid });
@@ -517,6 +507,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       stationRefreshRequestId += 1;
     }
     current = s;
+    setMediaTitle(getStationName(s));
     sourceUrls = [s.url_resolved, s.url].filter(function (url, index, urls) {
       return typeof url === 'string' && urls.indexOf(url) === index;
     });
@@ -576,7 +567,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       audio.src = sourceUrls[sourceUrlIndex];
       startPlayback();
     }
-    $('now').textContent = s.name.trim();
+    $('now').textContent = getStationName(s);
     $('liveBadge').classList.remove('hidden');
     setStationArtwork(s);
     vscode.postMessage({ type: 'played', station: s });
@@ -586,6 +577,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
   function stop() {
     resetPlayback();
     current = null;
+    setMediaTitle('');
     updatePlayPause();
     $('now').textContent = '';
     $('liveBadge').classList.add('hidden');
@@ -696,7 +688,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     if (!m || typeof m !== 'object' || typeof m.type !== 'string') { return; }
     if (m.type === 'stations') {
       if (m.requestId !== listRequestId) { return; }
-      $('now').textContent = current ? current.name.trim() : '';
+      $('now').textContent = current ? getStationName(current) : '';
       stations = m.list;
       browseTitle = m.title;
       if (tab === 'browse') { $('title').textContent = browseTitle; }
@@ -756,7 +748,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       if (m.requestId !== undefined && m.requestId !== listRequestId) { return; }
       if (m.requestType === 'ready') { picksLoading = false; }
       trendingLoading = false;
-      $('now').textContent = current ? current.name.trim() : '';
+      $('now').textContent = current ? getStationName(current) : '';
       setStatus(m.message);
     }
   });

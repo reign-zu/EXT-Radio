@@ -7,6 +7,18 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## [Unreleased]
 
 ### Changed
+- Rewrote the README to market current features and condensed the architecture and playback guides.
+- Reused DOM construction and station-name helpers, consolidated HTTPS URL validation, and removed duplicate layout padding and selector rules.
+- Constrained the document and station list to the viewport width to remove unused horizontal space.
+- Reduced genre tile height and badge size while preserving the current compact horizontal card layout.
+- Replaced default webview body padding with a 3px outer inset and removed redundant player padding declarations.
+- Set the system media title to the current station name while playing.
+- Flattened the genre shortcut tiles to match station cards, removing their outlined edge.
+- Expanded Home's horizontal genre shortcuts to 20 common radio categories.
+- Restored the compact country picker, restyled genre shortcuts with station-card-like initial badges at their existing size, and increased Our picks to up to 20 stations.
+- Hid scrollbar tracks, thumbs, and arrow buttons on Home carousels while preserving horizontal scrolling.
+- Removed the redundant arrow from genre tiles while preserving horizontal Home scrolling.
+- Changed Home’s genre, recently played, and Our picks sections to horizontally scrollable rows.
 - Changed README screenshot links to public GitHub raw URLs so they render on the VS Code extension details page.
 - Reused shared station UUID validation, history deduplication, and Home section/card-grid builders to reduce duplicated logic while preserving current behavior.
 
