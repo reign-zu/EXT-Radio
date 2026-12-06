@@ -1,6 +1,6 @@
 {
-  "name": "ext-radio",
-  "displayName": "EXT Radio",
+  "name": "EXT-Radio-Streamer",
+  "displayName": "EXT Radio Streamer",
   "description": "EXT Radio streams internet radio stations from the VS Code sidebar.",
   "icon": "media/ext-radio-icon.png",
   "version": "1.0.1",
