@@ -3,6 +3,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<title>EXT Radio</title>
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; style-src ${cspSource}; script-src 'nonce-${nonce}'; connect-src https:; img-src https:; media-src https: blob:;">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -110,9 +111,20 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
   const TAB_BUTTONS = { browse: 'tabBrowse', trending: 'tabTrending', fav: 'tabFav', history: 'tabHistory' };
   const ACTIVE_TAB_CLASS = 'flex flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-radio-accent px-2 py-2 font-sans text-xs font-semibold text-radio-accent-foreground focus:outline-none focus:ring-2 focus:ring-radio-accent';
   const INACTIVE_TAB_CLASS = 'flex flex-1 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent px-2 py-2 font-sans text-xs font-medium text-radio-muted transition hover:bg-radio-hover hover:text-radio-text focus:outline-none focus:ring-2 focus:ring-radio-accent';
-  const genres = ['Pop', 'Rock', 'Jazz', 'Classical', 'Electronic', 'Country', 'News', 'Talk'];
+  const genres = [
+    'Pop', 'Rock', 'Jazz', 'Classical', 'Electronic', 'Country', 'News', 'Talk',
+    'Hip-Hop', 'R&B', 'Dance', 'Reggae', 'Blues', 'Metal', 'Folk', 'Gospel',
+    'Latin', 'Oldies', 'Ambient', 'Sports',
+  ];
  
   function setStatus(t) { $('status').textContent = t; }
+
+  function setMediaTitle(title) {
+    document.title = title || 'EXT Radio';
+    if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      navigator.mediaSession.metadata = title ? new MediaMetadata({ title: title }) : null;
+    }
+  }
 
   function setStationArtwork(station) {
     const image = $('stationImage');
@@ -372,7 +384,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     shuffle.disabled = picksLoading;
     shuffle.onclick = requestHomePicks;
     header.append(heading, shuffle);
-    section.append(header, createStationGrid(homePicks));
+    section.append(header, createStationCarousel(homePicks, 'Our picks'));
     list.appendChild(section);
   }
 
@@ -383,11 +395,17 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     return heading;
   }
 
-  function createStationGrid(stations) {
-    const cards = document.createElement('div');
-    cards.className = 'grid grid-cols-2 gap-2';
-    stations.forEach(function (station) { cards.appendChild(createStationCard(station)); });
-    return cards;
+  function createStationCarousel(stations, label) {
+    const row = document.createElement('div');
+    row.className = 'home-carousel home-station-carousel';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label);
+    stations.forEach(function (station) {
+      const card = createStationCard(station);
+      card.classList.add('home-carousel-card');
+      row.appendChild(card);
+    });
+    return row;
   }
 
   function renderGenreSection(list) {
@@ -395,31 +413,33 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     section.className = 'space-y-3';
     const heading = createSectionHeading('Browse by genre');
     const cards = document.createElement('div');
-    cards.className = 'grid grid-cols-2 gap-2';
-    genres.forEach(function (genre) { cards.appendChild(createGenreCard(genre)); });
+    cards.className = 'home-carousel home-genre-carousel';
+    cards.setAttribute('role', 'group');
+    cards.setAttribute('aria-label', 'Browse by genre');
+    genres.forEach(function (genre) {
+      const card = createGenreCard(genre);
+      card.classList.add('home-carousel-card');
+      cards.appendChild(card);
+    });
     section.append(heading, cards);
     list.appendChild(section);
   }
 
   function createGenreCard(genre) {
     const card = document.createElement('button');
-    card.className = 'group flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border border-radio-border bg-radio-surface px-3 py-2 text-left font-sans transition hover:border-radio-accent/60 hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent';
+    card.className = 'group flex min-h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md border-0 bg-radio-surface px-3 py-1 text-left font-sans transition hover:bg-radio-hover focus:outline-none focus:ring-2 focus:ring-radio-accent';
     card.type = 'button';
     card.title = 'Browse ' + genre + ' stations';
     card.setAttribute('aria-label', card.title);
 
     const accent = document.createElement('span');
-    accent.className = 'h-4 w-1 shrink-0 rounded-full bg-radio-accent';
+    accent.className = 'flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-radio-canvas text-xs font-bold text-radio-accent';
     accent.setAttribute('aria-hidden', 'true');
+    accent.textContent = genre.charAt(0).toUpperCase();
     const name = document.createElement('span');
     name.className = 'min-w-0 flex-1 truncate text-sm font-semibold text-radio-text';
     name.textContent = genre;
-    const arrow = document.createElement('span');
-    arrow.className = 'shrink-0 text-radio-accent';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = String.fromCharCode(0x203a);
-
-    card.append(accent, name, arrow);
+    card.append(accent, name);
     card.onclick = function () { searchGenre(genre); };
     return card;
   }
@@ -428,7 +448,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
     if (!stations.length) { return; }
     const section = document.createElement('section');
     section.className = 'space-y-3';
-    section.append(createSectionHeading(title), createStationGrid(stations));
+    section.append(createSectionHeading(title), createStationCarousel(stations, title));
     list.appendChild(section);
   }
 
@@ -517,6 +537,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
       stationRefreshRequestId += 1;
     }
     current = s;
+    setMediaTitle(s.name.trim() || 'Unnamed');
     sourceUrls = [s.url_resolved, s.url].filter(function (url, index, urls) {
       return typeof url === 'string' && urls.indexOf(url) === index;
     });
@@ -586,6 +607,7 @@ export function getHtml(nonce: string, stylesheet: string, hlsScript: string, cs
   function stop() {
     resetPlayback();
     current = null;
+    setMediaTitle('');
     updatePlayPause();
     $('now').textContent = '';
     $('liveBadge').classList.add('hidden');

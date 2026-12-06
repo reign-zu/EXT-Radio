@@ -43,8 +43,22 @@ search path with the extension's common limit, HTTPS, and sorting parameters.
 `stationByUuidQuery(stationuuid: string): string` creates a UUID lookup path
 used to refresh failed station URLs.
 
-The webview reuses `createSectionHeading` and `createStationGrid` for Home
-sections so genre, recent, and pick lists keep the same card layout.
+The webview reuses `createSectionHeading` and `createStationCarousel` for Home
+sections. Genre, recent, and pick rows scroll horizontally and preserve the
+shared station-card layout. Carousel scrolling remains available without
+visible scrollbar chrome. The compact country selector uses the VS Code
+dropdown theme. Compact genre tiles use a flat surface, smaller themed initial badge, and title
+without external artwork, outlined borders, or extra arrow decoration; each tile
+remains the browse action.
+The Home genre shortcut list is a curated set of 20 common radio categories;
+Radio Browser does not provide weekly genre trend rankings.
+The webview replaces VS Code's default body padding with a 3px outer inset,
+stretches control sections across the available width, and removes extra
+horizontal carousel padding so Home cards line up with the controls.
+The document and list are constrained to the webview viewport width to avoid
+an unused horizontal gutter caused by overflow.
+During playback it sets the browser media-session title and document title to
+the station name so system media controls do not show the active editor filename.
 
 Example:
 

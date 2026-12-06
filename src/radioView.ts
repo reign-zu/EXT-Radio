@@ -253,7 +253,7 @@ export class RadioView implements vscode.WebviewViewProvider {
 
   private async loadPicks(request: number, requestId: number) {
     const list = parseStations(await fetchRadioData(stationQuery({
-      limit: '8', order: 'random', reverse: 'false',
+      limit: '20', order: 'random', reverse: 'false',
     })));
     if (request !== this.picksRequest) return;
     this.post({ type: 'picks', list, requestId });

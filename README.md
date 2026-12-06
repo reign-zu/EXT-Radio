@@ -17,17 +17,18 @@ Listen to internet radio stations from the VS Code sidebar.
 
 ## Features
 
-- Home shows eight popular genres in station-card-style tiles, followed by up to four recently played stations and eight random station picks with a Shuffle action. Trending, Favorites, and History stay in their own tabs.
-- Genre shortcuts use compact teal-accented text cards without image tiles or secondary labels.
+- Home shows 20 popular genre shortcuts, up to four recently played stations, and up to 20 random picks in separate horizontally scrollable rows. Genre order is a curated list, not a weekly ranking. Shuffle loads new picks; Trending, Favorites, and History stay in their own tabs.
+- Genre shortcuts use compact, flat station-card-style tiles with a smaller themed initial badge and no external artwork.
 - **Trending Now** suggestions and Favorites use station cards with artwork, title, metadata, and favorite controls. History shows up to 20 recently selected stations in a compact list.
 - Show the **Trending Now** heading immediately while Trending suggestions load.
 - Search stations by name.
 - Keep the results area clear while loading and when a list has no results.
-- Filter Trending Now suggestions by country using the compact country picker; suggestions load when the player opens and retry when Trending is opened with an empty list.
+- Filter Trending Now suggestions by country using the compact themed country picker; suggestions load when the player opens and retry when Trending is opened with an empty list.
 - Choose a station region from the compact themed country control with a native, keyboard-accessible selector.
 - Reveal a station’s full name when hovering its list row.
 - Play HTTPS radio streams with previous, play/pause, and next controls at full volume; playback is live and cannot seek.
 - Use an icon-only Font Awesome Free search button and matching accent-colored playback controls.
+- Show only the current station name in the system media title while playing.
 - Keep playback controls visually neutral with consistent hover and focus feedback.
 - Show a centered station logo when Radio Browser provides a valid HTTPS favicon.
 - Show a station-name placeholder when no valid station logo is available.
@@ -35,8 +36,9 @@ Listen to internet radio stations from the VS Code sidebar.
 - Keep the station title centered independently of its small red LIVE superscript.
 - Show a visible Searching state below the player controls while a station search is in progress.
 - VS Code theme-matched backgrounds and foregrounds with a consistent teal accent, using a 60-30-10 balance of canvas, surfaces, and accent.
-- Compact, flat controls with a scrollbar-free but scrollable station list.
+- Compact, flat controls with scrollbar-free but scrollable station lists and Home carousels.
 - Responsive spacing and artwork sizing for narrow and short sidebar sizes.
+- Uses a 3px outer inset so controls and horizontal carousels have a small gap from the sidebar edge.
 - Country selector follows VS Code dropdown colors for readable options.
 - Save favorites across VS Code sessions.
 - Highlight saved favorites with a yellow star.
